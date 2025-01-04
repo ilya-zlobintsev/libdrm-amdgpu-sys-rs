@@ -1,5 +1,4 @@
 #![doc = include_str!("./README.md")]
-
 #![allow(non_upper_case_globals)]
 #![allow(non_camel_case_types)]
 #![allow(non_snake_case)]
@@ -7,7 +6,6 @@
 #[allow(unused_imports)]
 #[allow(dead_code)]
 #[allow(clippy::all)]
-#[cfg(not(feature = "buildtime_bindgen"))]
 mod bindings {
     #[cfg(feature = "link_drm")]
     mod drm;
@@ -36,9 +34,9 @@ mod bindings {
 }
 
 #[cfg(feature = "dynamic_loading")]
-use std::sync::Arc;
-#[cfg(feature = "dynamic_loading")]
 use bindings::{DynLibDrm, DynLibDrmAmdgpu};
+#[cfg(feature = "dynamic_loading")]
+use std::sync::Arc;
 
 #[derive(Clone)]
 pub struct LibDrm {
@@ -96,38 +94,36 @@ impl LibDrmAmdgpu {
         let libdrm = unsafe { Arc::new(DynLibDrm::new("libdrm.so")?) };
         let libdrm_amdgpu = unsafe { Arc::new(DynLibDrmAmdgpu::new("libdrm_amdgpu.so")?) };
 
-        Ok(Self { libdrm, libdrm_amdgpu })
+        Ok(Self {
+            libdrm,
+            libdrm_amdgpu,
+        })
     }
 
     pub fn new_with_libdrm(lib: LibDrm) -> Result<Self, ::libloading::Error> {
         let libdrm_amdgpu = unsafe { Arc::new(DynLibDrmAmdgpu::new("libdrm_amdgpu.so")?) };
 
-        Ok(Self { libdrm: lib.libdrm.clone(), libdrm_amdgpu })
+        Ok(Self {
+            libdrm: lib.libdrm.clone(),
+            libdrm_amdgpu,
+        })
     }
 }
 
-#[cfg(not(feature = "buildtime_bindgen"))]
 mod amdgpu;
-#[cfg(not(feature = "buildtime_bindgen"))]
 pub mod AMDGPU {
     pub use super::amdgpu::*;
 }
 
-#[cfg(not(feature = "buildtime_bindgen"))]
 mod pci;
-#[cfg(not(feature = "buildtime_bindgen"))]
 pub mod PCI {
     pub use super::pci::*;
 }
 
-#[cfg(not(feature = "buildtime_bindgen"))]
 mod drm_version;
-#[cfg(not(feature = "buildtime_bindgen"))]
 pub use drm_version::*;
 
-#[cfg(not(feature = "buildtime_bindgen"))]
 mod drm_mode;
-#[cfg(not(feature = "buildtime_bindgen"))]
 pub use drm_mode::*;
 
 /// Convert `errno` to `Err(i32)`
@@ -140,14 +136,9 @@ macro_rules! query_error {
     };
 }
 
-#[cfg(not(feature = "buildtime_bindgen"))]
 use std::path::PathBuf;
 
-#[cfg(not(feature = "buildtime_bindgen"))]
-pub(crate) fn get_min_max_from_dpm<
-    T: std::cmp::Ord + std::marker::Copy,
-    P: Into<PathBuf>
->(
+pub(crate) fn get_min_max_from_dpm<T: std::cmp::Ord + std::marker::Copy, P: Into<PathBuf>>(
     sysfs_path: P,
     parse: fn(&str) -> Option<T>,
 ) -> Option<[T; 2]> {
@@ -161,8 +152,5 @@ pub(crate) fn get_min_max_from_dpm<
         None => return Some([first; 2]),
     };
 
-    Some([
-        std::cmp::min(first, last),
-        std::cmp::max(first, last),
-    ])
+    Some([std::cmp::min(first, last), std::cmp::max(first, last)])
 }
